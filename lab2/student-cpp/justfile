@@ -1,0 +1,11 @@
+build:
+    g++ -O2 -std=c++20 -pthread src/*.cpp -o build/lab2
+
+tsan:
+   clang++ -fsanitize=thread -g -O1 -std=c++20 -pthread src/*.cpp -o build/lab2_tsan
+
+stress:
+    g++ -O2 -std=c++20 -pthread extra/stress.cpp -o build/stress
+    g++ -O2 -std=c++20 -pthread extra/ministress.cpp -o build/ministress
+
+all: build tsan stress

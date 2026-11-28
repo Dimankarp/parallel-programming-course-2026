@@ -2,6 +2,7 @@
 // Стратегии выбора следующего потока.
 // FirstAlive — этап 1, Replay — этап 2, RandomPick — этап 3, Dfs — этап 4 (ограничение bound — этап 5).
 // enabled — номера потоков, которые могут сделать шаг, по возрастанию; last — прошлый выбранный (-1 в начале).
+#include <algorithm>
 #include <cstdint>
 #include <random>
 #include <stdexcept>
@@ -14,15 +15,21 @@ namespace sched {
 
 // Всегда первый поток из enabled.
 struct FirstAlive : Strategy {
-    int pick(const std::vector<int>&, int) override { throw std::logic_error("TODO этап 1: FirstAlive::pick"); }
+    int pick(const std::vector<int>& enabled, int) override { return enabled[0]; }
 };
 
 // Проигрывает трассу: на i-м решении выбирает поток trace[i] ('A' -> 0, 'B' -> 1).
 struct Replay : Strategy {
-    explicit Replay(std::string) {}
+    explicit Replay(std::string trace) : trace_(std::move(trace)) {}
     // Сбросить позицию в трассе перед прогоном.
-    void begin_run() override {}
-    int pick(const std::vector<int>&, int) override { throw std::logic_error("TODO этап 2: Replay::pick"); }
+    void begin_run() override { pos_ = 0; }
+    int pick(const std::vector<int>& enabled, int) override {
+        int target = trace_[pos_++] - 'A';
+        return target;
+    }
+private:
+    std::string trace_;
+    size_t pos_ = 0;
 };
 
 // Случайный поток: enabled[rnd() % enabled.size()], rnd — std::mt19937(seed).

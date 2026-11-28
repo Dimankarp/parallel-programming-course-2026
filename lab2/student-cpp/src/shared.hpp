@@ -2,7 +2,7 @@
 // Этап 1: общая переменная. Перед каждым чтением/записью — точка переключения (пауза планировщика),
 // после — строка в лог: чтение "<имя> -> <значение>", запись "<имя> = <значение>".
 // get_acquire/set_release для планировщика ведут себя так же, как get/set.
-#include <stdexcept>
+#include <format>
 #include <string>
 
 #include "scheduler.hpp"
@@ -17,9 +17,20 @@ public:
     shared& operator=(const shared&) = delete;
 
     // Чтение с паузой перед ним.
-    T get() { throw std::logic_error("TODO этап 1: shared::get"); }
+    T get() {
+        Scheduler* s = Scheduler::current();
+        s->pause_if_needed();
+        T val = v_;
+        s->mark_touched(std::format("{} -> {}", name_, val));
+        return val;
+    }
     // Запись с паузой перед ней.
-    void set(T) { throw std::logic_error("TODO этап 1: shared::set"); }
+    void set(T v) {
+        Scheduler* s = Scheduler::current();
+        s->pause_if_needed();
+        v_ = v;
+        s->mark_touched(std::format("{} = {}", name_, v_));
+    }
     // То же, что get(): планировщик не моделирует порядки памяти.
     T get_acquire() { return get(); }
     // То же, что set(x).

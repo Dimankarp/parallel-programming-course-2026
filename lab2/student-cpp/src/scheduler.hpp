@@ -6,9 +6,11 @@
 // сами.
 #include <functional>
 #include <memory>
+#include <optional>
 #include <semaphore>
 #include <string>
 #include <thread>
+#include <unordered_map>
 #include <vector>
 
 #include "strategy.hpp"
@@ -19,9 +21,18 @@ enum class ThreadStatus { WORK, WAIT_MOVE, WAIT_LOCK, COND, FINISHED };
 
 struct Thread {
   std::function<void()> body;
-  ThreadStatus status;
+  ThreadStatus status = ThreadStatus::WORK;
+  size_t id = 0;
+  bool touched_shared = true;
+  std::function<bool()> cond;
+  std::string lock_name;
   std::unique_ptr<std::thread> thread = nullptr;
-  std::unique_ptr<std::binary_semaphore> run_lock{new std::binary_semaphore{1}};
+  std::unique_ptr<std::binary_semaphore> run_lock{new std::binary_semaphore{0}};
+};
+
+struct MutexState {
+  std::string name;
+  std::optional<size_t> held_by;
 };
 
 class Scheduler {
@@ -47,8 +58,27 @@ public:
   // Пустая строка, если deadlock не было; иначе "held={a:A, b:B}" (этап 2).
   std::string deadlock;
 
+  void pause_if_needed();
+  void mark_touched(const std::string &log_msg);
+  void wait_cond(std::function<bool()> cond);
+  bool should_pause() const;
+  void register_mut(std::string name);
+  MutexState& get_mut_state(const std::string &name);
+  void wait_lock(std::string lock);
+  void wake_lock_waiters(const std::string &lock);
+  bool is_aborted() const { return aborted; }
+  static Scheduler *current();
+  static int self_thread();
+
 private:
+  void yield_to_sched(ThreadStatus new_status);
+
   std::vector<Thread> threads;
+  std::vector<MutexState> mutexes;
+  std::unordered_map<std::string, size_t> name_to_mut;
+  std::string trace;
+  std::counting_semaphore<> sched_sem{0};
+  bool aborted = false;
 };
 
 // window() из тестовых программ: пауза перед следующей операцией с общими

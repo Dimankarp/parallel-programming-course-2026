@@ -46,25 +46,57 @@ private:
   std::mt19937 gen_;
 };
 
+struct Node {
+  size_t cur;
+  std::vector<int> choices;
+};
+
 // Stateless DFS по дереву выборов: каждый прогон с нуля, повторяет префикс
 // прошлого и берёт следующий вариант. bound — максимум вытеснений (этап 5); для
 // dfs runner передаёт INT_MAX.
 struct Dfs : Strategy {
   explicit Dfs(int bound) : bound_{bound} {}
   // Подготовиться к новому прогону (позиция в пути, счётчик вытеснений).
-  void begin_run() override {}
-  int pick(const std::vector<int> &, int) override {
-    throw std::logic_error("TODO этап 4: Dfs::pick");
+  void begin_run() override {
+    cur_depth_ = 0;
+    preemptions_ = 0;
+  }
+  int pick(const std::vector<int> &enabled, int last) override {
+    bool last_enabled = last != -1 && std::find(enabled.begin(), enabled.end(),
+                                                last) != enabled.end();
+    int chosen;
+    if (cur_depth_ < nodes_.size()) {
+      chosen = nodes_[cur_depth_].choices[nodes_[cur_depth_].cur];
+    } else {
+      std::vector<int> choices = (last_enabled && preemptions_ >= bound_)
+                                     ? std::vector<int>{last}
+                                     : enabled;
+      nodes_.push_back(Node{0, std::move(choices)});
+      chosen = nodes_.back().choices[0];
+    }
+    if (last_enabled && chosen != last) {
+      preemptions_++;
+    }
+    cur_depth_++;
+    return chosen;
   }
   // Выбрать следующий путь; false — дерево обойдено.
   bool end_run() override {
-    throw std::logic_error("TODO этап 4: Dfs::end_run");
+    while (!nodes_.empty() &&
+           nodes_.back().cur + 1 == nodes_.back().choices.size()) {
+      nodes_.pop_back();
+    }
+    if (nodes_.empty())
+      return false;
+    nodes_.back().cur++;
+    return true;
   }
 
 private:
   int bound_;
-  
-
+  size_t cur_depth_ = 0;
+  int preemptions_ = 0;
+  std::vector<Node> nodes_;
 };
 
 } // namespace sched

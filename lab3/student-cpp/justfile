@@ -1,0 +1,19 @@
+search:
+    mkdir -p out
+    g++ -O3 -std=c++20 -pthread -Wall -Wextra src/main.cpp -ltbb -o out/search
+
+tsan:
+    mkdir -p out
+    clang++ -fsanitize=thread -g -O1 -std=c++20 -pthread src/main.cpp -ltbb -o out/search_tsan
+
+build:
+    ./build.sh
+
+tools:
+    ./build-tools.sh
+
+check mode="arena": search
+    ./out/search --mode {{mode}} > out/search.out
+    ./check.sh out/search.out
+
+all: search build tools

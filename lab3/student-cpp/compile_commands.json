@@ -1,0 +1,77 @@
+[
+  {
+    "file": "src/main.cpp",
+    "arguments": [
+      "/usr/bin/g++",
+      "-O3",
+      "-std=c++20",
+      "-pthread",
+      "-Wall",
+      "-Wextra",
+      "src/main.cpp",
+      "-o",
+      "out/search"
+    ],
+    "directory": "/home/modernovo/labs/parallel/lab3/student-cpp",
+    "output": "out/search"
+  },
+  {
+    "file": "tools/gen.cpp",
+    "arguments": [
+      "/usr/bin/g++",
+      "-O2",
+      "-std=c++20",
+      "-Wall",
+      "tools/gen.cpp",
+      "-o",
+      "out/gen"
+    ],
+    "directory": "/home/modernovo/labs/parallel/lab3/student-cpp",
+    "output": "out/gen"
+  },
+  {
+    "file": "tools/stage1_check.cpp",
+    "arguments": [
+      "/usr/bin/g++",
+      "-O2",
+      "-std=c++20",
+      "-Wall",
+      "tools/stage1_check.cpp",
+      "-o",
+      "out/stage1_check"
+    ],
+    "directory": "/home/modernovo/labs/parallel/lab3/student-cpp",
+    "output": "out/stage1_check"
+  },
+  {
+    "file": "tools/mock.cpp",
+    "arguments": [
+      "/usr/bin/g++",
+      "-O2",
+      "-std=c++20",
+      "-pthread",
+      "-Wall",
+      "tools/mock.cpp",
+      "-o",
+      "out/mock"
+    ],
+    "directory": "/home/modernovo/labs/parallel/lab3/student-cpp",
+    "output": "out/mock"
+  },
+  {
+    "file": "src/stage1.cpp",
+    "arguments": [
+      "/usr/bin/g++",
+      "-O3",
+      "-std=c++20",
+      "-pthread",
+      "-Wall",
+      "-Wextra",
+      "src/stage1.cpp",
+      "-o",
+      "out/stage1"
+    ],
+    "directory": "/home/modernovo/labs/parallel/lab3/student-cpp",
+    "output": "out/stage1"
+  }
+]

@@ -1,0 +1,12 @@
+py := ".venv/bin/python"
+
+all: build exp plot
+
+build:
+    ./student-cpp/build.sh
+
+exp:
+    {{py}} bench.py run
+
+plot:
+    {{py}} bench.py plot
